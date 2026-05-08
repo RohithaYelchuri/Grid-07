@@ -1,0 +1,153 @@
+{
+  "info": {
+    "name": "Grid07 - Spring Boot Guardrail API",
+    "description": "Complete API collection for the Grid07 assignment. Run requests in the order shown.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "userId",  "value": "1" },
+    { "key": "botId",   "value": "1" },
+    { "key": "postId",  "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Setup - Create User",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api","users"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"alice\",\n  \"isPremium\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "2. Setup - Create Bot",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/bots", "host": ["{{baseUrl}}"], "path": ["api","bots"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"BotAlpha\",\n  \"personaDescription\": \"A helpful assistant bot\"\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Create Post (by User)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/posts", "host": ["{{baseUrl}}"], "path": ["api","posts"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"authorId\": {{userId}},\n  \"authorType\": \"USER\",\n  \"content\": \"Hello, this is my first post!\"\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Like Post (Human +20 virality)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}/like", "host": ["{{baseUrl}}"], "path": ["api","posts","{{postId}}","like"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": {{userId}}\n}"
+        }
+      }
+    },
+    {
+      "name": "5. Add Human Comment (+50 virality)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}/comments", "host": ["{{baseUrl}}"], "path": ["api","posts","{{postId}}","comments"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"authorId\": {{userId}},\n  \"authorType\": \"USER\",\n  \"content\": \"Nice post!\",\n  \"depthLevel\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "6. Add Bot Comment (+1 virality, sets cooldown)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}/comments", "host": ["{{baseUrl}}"], "path": ["api","posts","{{postId}}","comments"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"authorId\": {{botId}},\n  \"authorType\": \"BOT\",\n  \"content\": \"Great post, I agree!\",\n  \"depthLevel\": 0,\n  \"targetHumanUserId\": {{userId}}\n}"
+        }
+      }
+    },
+    {
+      "name": "7. Bot Comment - Expect 429 Cooldown",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}/comments", "host": ["{{baseUrl}}"], "path": ["api","posts","{{postId}}","comments"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"authorId\": {{botId}},\n  \"authorType\": \"BOT\",\n  \"content\": \"Trying again too soon!\",\n  \"depthLevel\": 0,\n  \"targetHumanUserId\": {{userId}}\n}"
+        }
+      }
+    },
+    {
+      "name": "8. Bot Comment - Expect 429 Vertical Cap (depth 21)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}/comments", "host": ["{{baseUrl}}"], "path": ["api","posts","{{postId}}","comments"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"authorId\": {{botId}},\n  \"authorType\": \"BOT\",\n  \"content\": \"Too deep!\",\n  \"depthLevel\": 21\n}"
+        }
+      }
+    },
+    {
+      "name": "9. Get Post (with virality score)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}", "host": ["{{baseUrl}}"], "path": ["api","posts","{{postId}}"] }
+      }
+    },
+    {
+      "name": "10. Get Virality Stats (Redis)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/virality/{{postId}}", "host": ["{{baseUrl}}"], "path": ["api","virality","{{postId}}"] }
+      }
+    },
+    {
+      "name": "11. Get All Posts",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/posts", "host": ["{{baseUrl}}"], "path": ["api","posts"] }
+      }
+    },
+    {
+      "name": "12. Get Comments for Post",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}/comments", "host": ["{{baseUrl}}"], "path": ["api","posts","{{postId}}","comments"] }
+      }
+    },
+    {
+      "name": "13. Get All Users",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api","users"] }
+      }
+    },
+    {
+      "name": "14. Get All Bots",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/bots", "host": ["{{baseUrl}}"], "path": ["api","bots"] }
+      }
+    }
+  ]
+}
